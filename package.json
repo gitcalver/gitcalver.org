@@ -34,6 +34,6 @@
     "jsdom": "31.3.0",
     "playwright": "1.66.1",
     "prettier": "3.10.3",
-    "wrangler": "4.175.0"
+    "wrangler": "4.176.0"
   }
 }
