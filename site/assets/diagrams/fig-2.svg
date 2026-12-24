@@ -4,7 +4,7 @@
   width="665"
   height="763"
   role="img"
-  viewBox="-84.98099487304687 -75 665 763"
+  viewBox="-84.98 -75 665 763"
   aria-labelledby="fig-2-title fig-2-desc"
   font-family="Inter,system-ui,sans-serif"
   font-weight="400"
@@ -22,10 +22,10 @@
     so N increases from 4 to 7.
   </desc>
   <rect
-    x="-78.98099487304687"
+    x="-78.98"
     y="-69"
-    width="628.9809948730468"
-    height="250.541"
+    width="628.98"
+    height="250.54"
     rx="12"
     fill="var(--bg-sunk)"
     stroke="var(--border)"
@@ -487,7 +487,7 @@
     ></rect>
     <text
       x="322"
-      y="45.730000000000004"
+      y="45.73"
       font-size="9.5"
       fill="var(--text)"
       text-anchor="middle"
@@ -526,11 +526,11 @@
       NEXT: MERGE MAIN INTO FEATURE, THEN FAST-FORWARD MAIN TO M
     </text>
   </g>
-  <g transform="translate(0, 267.541)">
+  <g transform="translate(0, 267.54)">
     <rect
-      x="-78.98099487304687"
+      x="-78.98"
       y="-68"
-      width="652.7421911621094"
+      width="652.74"
       height="232"
       rx="12"
       fill="var(--bg-sunk)"
@@ -1015,7 +1015,7 @@
       </text>
       <text
         x="510.7"
-        y="47.900000000000006"
+        y="47.9"
         font-size="9.5"
         fill="var(--text-soft)"
         text-anchor="middle"
@@ -1148,11 +1148,11 @@
       </text>
     </g>
   </g>
-  <g transform="translate(0, 517.5409999999999)">
+  <g transform="translate(0, 517.54)">
     <rect
-      x="-78.98099487304687"
+      x="-78.98"
       y="-68"
-      width="652.7421911621094"
+      width="652.74"
       height="232"
       rx="12"
       fill="var(--bg-sunk)"
@@ -1633,7 +1633,7 @@
       </text>
       <text
         x="510.7"
-        y="47.900000000000006"
+        y="47.9"
         font-size="9.5"
         fill="var(--text-soft)"
         text-anchor="middle"

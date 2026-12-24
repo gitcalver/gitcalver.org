@@ -7,3 +7,8 @@ proseWrap = "always"
 [install]
 # Three days, as in Renovate's npm cooldown.
 minimumReleaseAge = 259200
+
+[test]
+# Thresholds are fractions of one and only enforced when coverage is on.
+coverage = true
+coverageThreshold = { lines = 1.0, functions = 1.0, statements = 1.0 }

@@ -4,7 +4,7 @@
   width="438"
   height="365"
   role="img"
-  viewBox="4 -170.1745 438 365"
+  viewBox="4 -170.17 438 365"
   aria-labelledby="fig-1-title fig-1-desc"
   font-family="Inter,system-ui,sans-serif"
   font-weight="400"
@@ -208,14 +208,14 @@
       marker-end="url(#fig-1-count-arrow)"
     ></path>
     <path
-      d="M299.6959218669483,15.073273648363283 L185.09874914044346,-72.46623329549458"
+      d="M299.7,15.07 L185.1,-72.47"
       stroke="var(--border-strong)"
       stroke-width="1.5"
       fill="none"
       marker-end="url(#fig-1-parent-arrow)"
     ></path>
     <path
-      d="M299.6959218669483,36.92672635163672 L185.09874914044346,124.46623329549458"
+      d="M299.7,36.93 L185.1,124.47"
       stroke="var(--error)"
       stroke-width="1.5"
       fill="none"

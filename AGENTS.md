@@ -14,14 +14,16 @@ the visitor's current UTC date on load and again at each UTC midnight.
 Every task is a `Makefile` target; the `##` comment above each says what it
 does. Toolchains are pinned: Hugo by `go.mod` (`go tool hugo`), Python by
 `pyproject.toml` + `uv.lock`, Bun and the JavaScript tools by `package.json` and
-`bun.lock`, and Node by `.node-version`. `make` installs the tools, and the
-first install needs a Bun on `PATH`; `make check-toolchain` verifies Node and
-Python versions and the uv floor. `check-accessibility`, `check-interactions`,
-and `social-card` need the locked Playwright browser
+`bun.lock`, and Node by `.node-version`. `cf` runs on Node and the other
+JavaScript tools on Bun. `make` installs the tools, and the first install needs
+a Bun on `PATH`; `make check-toolchain` verifies Node and Python versions and
+the uv floor. `check-accessibility`, `check-interactions`, and `social-card`
+need the locked Playwright browser
 (`node_modules/.bin/playwright install chromium`, rerun after each Playwright
 bump; on a fresh checkout, run `make bun-install` first); `lighthouse` needs
-Chrome. CI runs the `check-*` guards, `lint`, and `lighthouse`. A Lefthook hook
-runs `make lint` on commit (`lefthook install`).
+Chrome. CI runs the `check-*` guards, `lint`, and `lighthouse`; those that read
+the built site check the files the `Worker` job built. A Lefthook hook runs
+`make lint` on commit (`lefthook install`).
 
 ## Generated files
 
@@ -73,18 +75,20 @@ Never hand-edit these; change the source and regenerate.
 ## Deployment
 
 The Check workflow deploys the `gitcalver-org-site` static assets Worker on
-`main`. The Worker job uploads `site/public` after
-`make check-worker check-metadata`. Deploy waits for all five check jobs and
-runs `make deploy` on the downloaded files. The `production` environment
-supplies `CLOUDFLARE_API_TOKEN` and the repository variable
-`CLOUDFLARE_ACCOUNT_ID` selects the account.
+`main`. The Worker job builds the site and uploads `site/public` and, on `main`,
+the Build Output in `.cloudflare/output`. The other check jobs that read the
+built files download the former. Deploy waits for all five check jobs and runs
+`make deploy-prebuilt` on the latter. The `production` environment supplies
+`CLOUDFLARE_API_TOKEN` and the repository variable `CLOUDFLARE_ACCOUNT_ID`
+selects the account.
 
 The repository is not connected to Cloudflare Workers Builds, which would deploy
-a push to `main` without waiting for the checks. `make deploy-preview` uploads
-the working tree as a version with a `workers.dev` preview address.
+a push to `main` without waiting for the checks. `make deploy-preview` deploys
+the working tree as a Worker Preview, named after the branch, at a `workers.dev`
+address.
 
-Routing (`wrangler.jsonc`, `site/static/_redirects`, `site/assets/_headers`; all
-exercised by `make check-worker`):
+Routing (`cloudflare.config.ts`, `site/static/_redirects`,
+`site/assets/_headers`; all exercised by `make check-worker`):
 
 - Canonical URLs have no trailing slash (`/getting-started`); the slash form
   307-redirects. Hugo's embedded link hook is off (`site/hugo.toml`), so a
@@ -97,7 +101,7 @@ exercised by `make check-worker`):
   version itself. A new spec version changes `site/static/_redirects`, the
   `/spec/0.3` links in `layouts/baseof.html`, `home.html`, `404.html` and
   `content/compatibility.md`, the `/spec` checks in the Makefile's `check-html`,
-  and `currentSpec` in `tests/worker.mjs`. No check fails on a link left
+  and `currentSpec` in `tests/worker.test.mjs`. No check fails on a link left
   pointing at the older version.
 - `site/assets/_headers` is a template, published from `layouts/home.html`. Its
   content security policy allows the one inline script and the one inline style
@@ -139,4 +143,5 @@ These follow
   blocks get no typographer, so curl quotes there by hand.
 - **SPDX headers**: site content, layouts, and CSS are `CC-BY-4.0`; build
   tooling (`Makefile`, `fonts/build.py`, `check_css.py`, `pyproject.toml`,
-  `lefthook.yml`, `bunfig.toml`, workflows, Renovate config) is `MIT`.
+  `lefthook.yml`, `bunfig.toml`, `cloudflare.config.ts`, `tsconfig.json`,
+  workflows, Renovate config) is `MIT`.

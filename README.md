@@ -26,7 +26,7 @@ first install needs a Bun on `PATH`.
 ```sh
 make build   # render to site/public
 make serve   # run the local development server
-make lint    # check formatting and the Python tooling
+make lint    # check formatting, the Worker config, and the Python tooling
 ```
 
 Each `Makefile` target has a `##` description, and CI runs the `check-*` guards.
@@ -40,8 +40,8 @@ Run `make fonts` and commit the regenerated font files whenever rendered text
 introduces a codepoint that the current subsets lack.
 
 GitHub Actions deploys the Cloudflare Static Assets Worker from `main` after the
-Check workflow’s tests pass. It deploys the same `site/public` files that
-`make check-worker check-metadata` tested with the locked Wrangler. Canonical
-pages omit trailing slashes. Keep internal links in that form.
+Check workflow’s tests pass. `cf` deploys the Build Output written from the
+`site/public` files that the checks ran on. Canonical pages omit trailing
+slashes. Keep internal links in that form.
 
 See [ROADMAP.md](ROADMAP.md) for release status and planned work.

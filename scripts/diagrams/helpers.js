@@ -698,6 +698,18 @@
     titleNode.textContent = title;
     svg.prepend(titleNode);
 
+    // Math.cos and its relatives, which place gitgraph.js's arrows, can differ
+    // in the last digit between JavaScript runtimes, and check-diagrams compares
+    // bytes.
+    for (const node of [svg, ...svg.querySelectorAll("*")]) {
+      for (const attribute of node.attributes) {
+        attribute.value = attribute.value.replace(
+          /-?\d+\.\d{3,}(?:e-\d+)?/g,
+          (number) => Math.round(Number(number) * 100) / 100,
+        );
+      }
+    }
+
     return svg.outerHTML;
   }
 

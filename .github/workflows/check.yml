@@ -47,21 +47,24 @@ jobs:
 
   fonts:
     name: Fonts
+    needs: worker
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v7.1.0
-        with:
-          go-version-file: go.mod
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
-      # Builds the site (catching template errors), byte-compares a clean
-      # regeneration, and proves font and favicon tampering is detected.
-      - run: make check-fonts check-html check-css
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: site/public
+      # Byte-compares a clean regeneration and proves font and favicon tampering
+      # is detected. -o build checks the downloaded files instead of rebuilding
+      # them.
+      - run: make -o build check-fonts check-html check-css
 
   worker:
     name: Worker
@@ -82,26 +85,31 @@ jobs:
         with:
           bun-version-file: package.json
           no-cache: true
-      - run: make check-worker check-metadata
+      - run: make check-worker check-metadata deploy-dry-run
+      # The Fonts, Accessibility, and Lighthouse jobs check these files.
       - uses: actions/upload-artifact@v7.0.2
-        if: github.ref == 'refs/heads/main'
         with:
           name: site
           path: site/public
           include-hidden-files: true
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7.0.2
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: cloudflare-output
+          path: .cloudflare/output
+          include-hidden-files: true
+          if-no-files-found: error
 
   accessibility:
     name: Accessibility
+    needs: worker
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v7.1.0
-        with:
-          go-version-file: go.mod
       - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
@@ -114,22 +122,25 @@ jobs:
       # The Playwright package and its Chromium build are both selected by the
       # lockfile; --with-deps supplies the runner's native browser libraries.
       - run: node_modules/.bin/playwright install --with-deps chromium
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: site/public
       # Covers every rendered page type (including the 404) at 320px and
       # desktop widths in both color modes, then exercises copy outcomes, TOCs,
       # scrollspy, keyboard-accessible overflow, and the UTC date rollover.
-      - run: make check-accessibility check-interactions
+      # -o build checks the downloaded files instead of rebuilding them.
+      - run: make -o build check-accessibility check-interactions
 
   lighthouse:
     name: Lighthouse
+    needs: worker
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v7.1.0
-        with:
-          go-version-file: go.mod
       - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
@@ -138,9 +149,14 @@ jobs:
         with:
           bun-version-file: package.json
           no-cache: true
-      # Builds the site and audits it with the locked Lighthouse CI
-      # and the runner’s Google Chrome; see lighthouserc.cjs for page coverage.
-      - run: make lighthouse
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: site/public
+      # Audits the site with the locked Lighthouse CI and the runner’s Google
+      # Chrome; see lighthouserc.cjs for page coverage. -o build checks the
+      # downloaded files instead of rebuilding them.
+      - run: make -o build lighthouse
 
   deploy:
     name: Deploy
@@ -166,9 +182,9 @@ jobs:
       - run: make bun-install
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: site
-          path: site/public
-      - run: make deploy
+          name: cloudflare-output
+          path: .cloudflare/output
+      - run: make deploy-prebuilt
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
