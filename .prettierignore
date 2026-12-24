@@ -1,3 +1,4 @@
 # Rendered build output — generated HTML/assets, never hand-formatted.
 site/public/
 site/resources/
+/.worktrees/

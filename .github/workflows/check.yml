@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 name: Check
 on:
+  workflow_dispatch:
+  merge_group:
   push:
     branches:
       - "**"
@@ -15,11 +17,12 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6.5.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -42,6 +45,7 @@ jobs:
   fonts:
     name: Fonts
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -54,13 +58,12 @@ jobs:
           enable-cache: true
       # Builds the site (catching template errors), byte-compares a clean
       # regeneration, and proves font and favicon tampering is detected.
-      - run: make check-fonts
-      - run: make check-html
-      - run: make check-css
+      - run: make check-fonts check-html check-css
 
   worker:
     name: Worker
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -68,16 +71,23 @@ jobs:
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v6.5.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
       - run: make check-worker check-metadata
+      - uses: actions/upload-artifact@v7.0.2
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: site
+          path: site/public
+          if-no-files-found: error
 
   accessibility:
     name: Accessibility
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -85,7 +95,7 @@ jobs:
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v6.5.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -101,6 +111,7 @@ jobs:
   lighthouse:
     name: Lighthouse
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -108,7 +119,7 @@ jobs:
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v6.5.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -116,3 +127,30 @@ jobs:
       # Builds the site and audits it with the package-lock-pinned Lighthouse CI
       # and the runner’s Google Chrome; see lighthouserc.cjs for page coverage.
       - run: make lighthouse
+
+  deploy:
+    name: Deploy
+    needs: [lint, fonts, worker, accessibility, lighthouse]
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://gitcalver.org
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: site/public
+      - run: make deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

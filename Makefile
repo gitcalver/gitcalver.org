@@ -97,16 +97,14 @@ check-diagrams:
 ## check-fonts: byte-compare the committed fonts and favicon with a clean,
 ## pinned regeneration; then prove that comparison and the build's guards
 ## (uncovered glyphs, unkept OpenType features, placeholder seeding) hold.
-check-fonts:
-	$(RENDER)
+check-fonts: build
 	$(PY) check $(PUBLIC)
 	$(FONT_TEST)
 
 ## check-html: build and assert the documentation routes, versioned
 ## specification, redirects, go-import vanity tags, robots.txt, and hosted
 ## install script survive in the output.
-check-html:
-	$(RENDER)
+check-html: build
 	@test -f $(PUBLIC)/compatibility/index.html || { echo "FAIL: /compatibility page missing"; exit 1; }
 	@test -f $(PUBLIC)/spec/0.1/index.html || { echo "FAIL: immutable /spec/0.1 page missing"; exit 1; }
 	@test -f $(PUBLIC)/spec/0.2/index.html || { echo "FAIL: immutable /spec/0.2 page missing"; exit 1; }
@@ -141,8 +139,7 @@ check-html:
 	@echo "html check OK"
 
 ## check-links: build and verify every rendered internal page and fragment link.
-check-links:
-	$(RENDER)
+check-links: build
 	$(LINKS) $(PUBLIC)
 
 ## check-pins: fail unless every gitcalver/sh release named in the files of
@@ -156,40 +153,34 @@ check-pins:
 
 ## check-css: fail if the rendered code samples emit a Modus-colored Chroma
 ## token the trimmed syntax theme in main.css doesn't style (see check_css.py).
-check-css:
-	$(RENDER)
+check-css: build
 	uv run --frozen --quiet --no-dev python check_css.py $(PUBLIC)
 
 ## check-worker: run the built site through locked local Wrangler and assert
 ## canonical routes, redirects, headers, content types, and private rule files.
-check-worker:
-	$(RENDER)
+check-worker: build
 	npm run test:worker
 
 ## check-metadata: assert canonical and social metadata, social-card dimensions,
 ## the noindex 404 response, and the absence of RSS through local Wrangler.
-check-metadata:
-	$(RENDER)
+check-metadata: build
 	npm run test:metadata
 
 ## check-accessibility: run Axe and responsive browser assertions at 320px and
 ## desktop widths in both light and dark modes. Install the pinned browser with
 ## `node_modules/.bin/playwright install chromium` before running locally, and
 ## again after any Playwright version change.
-check-accessibility:
-	$(RENDER)
+check-accessibility: build
 	npm run test:accessibility
 
 ## check-interactions: exercise keyboard TOCs and scrollspy, Clipboard API and
 ## fallback outcomes, and keyboard-accessible horizontal overflow.
-check-interactions:
-	$(RENDER)
+check-interactions: build
 	npm run test:interactions
 
 ## lighthouse: build the site and audit it with Lighthouse
 ## (lighthouse:recommended) via lhci's static server; see lighthouserc.cjs.
-lighthouse:
-	$(RENDER)
+lighthouse: build
 	$(LHCI) collect --config=lighthouserc.cjs
 	$(LHCI) assert --config=lighthouserc.cjs
 

@@ -332,7 +332,7 @@ def seed() -> None:
 def _favicon(path: pathlib.Path) -> None:
     """Outline 'gcv' (Inter SemiBold) to SVG paths — no font dependency."""
     font = TTFont(FAVICON_SRC)
-    scale = 21.0 / font["head"].unitsPerEm  # ty: ignore[unresolved-attribute]
+    scale = 21.0 / font["head"].unitsPerEm  # ty: ignore[missing-attribute]
     cmap, gs, hmtx = _cmap(font), font.getGlyphSet(), font["hmtx"]
     names = [cmap[ord(c)] for c in "gcv"]
     penx, x = [], 0.0
