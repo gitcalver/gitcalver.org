@@ -13,14 +13,15 @@ the visitor's current UTC date on load and again at each UTC midnight.
 
 Every task is a `Makefile` target; the `##` comment above each says what it
 does. Toolchains are pinned: Hugo by `go.mod` (`go tool hugo`), Python by
-`pyproject.toml` + `uv.lock`, Node and npm by `.node-version` and
-`package.json`, and Node tools by `package-lock.json` (run `npm ci` first);
-`make check-toolchain` verifies Node, npm, and Python versions and the uv floor.
-`check-accessibility`, `check-interactions`, and `social-card` need the locked
-Playwright browser (`node_modules/.bin/playwright install chromium`, rerun after
-each Playwright bump); `lighthouse` needs Chrome. CI runs the `check-*` guards,
-`lint`, and `lighthouse`. A Lefthook hook runs `make lint` on commit
-(`lefthook install`).
+`pyproject.toml` + `uv.lock`, Bun and the JavaScript tools by `package.json` and
+`bun.lock`, and Node by `.node-version`. `make` installs the tools, and the
+first install needs a Bun on `PATH`; `make check-toolchain` verifies Node and
+Python versions and the uv floor. `check-accessibility`, `check-interactions`,
+and `social-card` need the locked Playwright browser
+(`node_modules/.bin/playwright install chromium`, rerun after each Playwright
+bump; on a fresh checkout, run `make bun-install` first); `lighthouse` needs
+Chrome. CI runs the `check-*` guards, `lint`, and `lighthouse`. A Lefthook hook
+runs `make lint` on commit (`lefthook install`).
 
 ## Generated files
 
@@ -138,4 +139,4 @@ These follow
   blocks get no typographer, so curl quotes there by hand.
 - **SPDX headers**: site content, layouts, and CSS are `CC-BY-4.0`; build
   tooling (`Makefile`, `fonts/build.py`, `check_css.py`, `pyproject.toml`,
-  `lefthook.yml`, workflows, Renovate config) is `MIT`.
+  `lefthook.yml`, `bunfig.toml`, workflows, Renovate config) is `MIT`.

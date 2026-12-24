@@ -3,30 +3,8 @@
   "name": "gitcalver.org",
   "private": true,
   "license": "MIT",
-  "packageManager": "npm@11.21.3",
-  "engines": {
-    "node": "24.24.0",
-    "npm": "11.21.3"
-  },
-  "devEngines": {
-    "runtime": {
-      "name": "node",
-      "version": "24.24.0",
-      "onFail": "error"
-    },
-    "packageManager": {
-      "name": "npm",
-      "version": "11.21.3",
-      "onFail": "error"
-    }
-  },
-  "scripts": {
-    "deploy": "wrangler deploy",
-    "test:accessibility": "node tests/accessibility.mjs",
-    "test:interactions": "node tests/interactions.mjs",
-    "test:metadata": "node tests/metadata.mjs",
-    "test:worker": "node tests/worker.mjs"
-  },
+  "packageManager": "bun@1.5.0",
+  "trustedDependencies": [],
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@gitgraph/js": "1.4.0",
@@ -34,6 +12,11 @@
     "jsdom": "31.3.0",
     "playwright": "1.66.1",
     "prettier": "3.10.3",
-    "wrangler": "4.177.0"
+    "wrangler": "4.176.1"
+  },
+  "optionalDependencies": {
+    "@oven/bun-darwin-aarch64": "1.5.0",
+    "@oven/bun-linux-aarch64": "1.5.0",
+    "@oven/bun-linux-x64": "1.5.0"
   }
 }
