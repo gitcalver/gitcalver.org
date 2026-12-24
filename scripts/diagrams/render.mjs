@@ -164,7 +164,10 @@ async function renderFigure(id) {
   const { window } = dom;
   try {
     window.diagramTextWidth = (text, size, weight) =>
-      (Number(weight) >= 550 ? sansSemiboldWidth : sansRegularWidth)(text, size);
+      (Number(weight) >= 550 ? sansSemiboldWidth : sansRegularWidth)(
+        text,
+        size,
+      );
     window.eval(umd);
     window.eval(helpers);
     window.eval(scene);

@@ -308,7 +308,9 @@ try {
     "rendered code examples expose keyboard instructions",
   );
   await overflowPage.goto(`${worker.base}/spec/0.3`);
-  const figure = overflowPage.locator('.prose figure[data-horizontal-scroll="true"]').first();
+  const figure = overflowPage
+    .locator('.prose figure[data-horizontal-scroll="true"]')
+    .first();
   await figure.waitFor();
   assert.equal(
     await figure.getAttribute("tabindex"),
