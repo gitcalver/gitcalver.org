@@ -1,6 +1,7 @@
 // Copyright © 2026 Michael Shields
 // SPDX-License-Identifier: MIT
 
+import { afterAll, test } from "bun:test";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 
@@ -8,6 +9,7 @@ import { startWorker } from "./worker-server.mjs";
 
 const worker = await startWorker();
 const { response } = worker;
+afterAll(worker.stop);
 const socialImage = "https://gitcalver.org/social-card.png";
 const socialAlt = "GitCalVer: version numbers your git history already knows.";
 
@@ -71,7 +73,7 @@ async function htmlResponse(path, status) {
   return result.text();
 }
 
-try {
+test("indexed pages carry canonical and social metadata", async () => {
   const indexedRoutes = [
     {
       path: "/",
@@ -195,7 +197,9 @@ try {
       `${route.path} remains indexable`,
     );
   }
+});
 
+test("the social card is a 1200x630 PNG", async () => {
   const imageResponse = await response("/social-card.png");
   assert.equal(imageResponse.status, 200, "social card status");
   assert.match(
@@ -211,7 +215,9 @@ try {
   );
   assert.equal(image.readUInt32BE(16), 1200, "social card width");
   assert.equal(image.readUInt32BE(20), 630, "social card height");
+});
 
+test("missing pages get the noindex 404 without social metadata", async () => {
   for (const path of ["/not-a-real-page", "/index.xml"]) {
     const html = await htmlResponse(path, 404);
     assert.match(html, /data-page=not-found/, `${path} uses the custom 404`);
@@ -240,7 +246,9 @@ try {
       `${path} has no Twitter metadata`,
     );
   }
+});
 
+test("the sitemap omits the 404 page and RSS", async () => {
   const sitemap = await response("/sitemap.xml");
   assert.equal(sitemap.status, 200, "sitemap status");
   const sitemapBody = await sitemap.text();
@@ -250,8 +258,4 @@ try {
     /index\.xml/,
     "removed RSS omitted from sitemap",
   );
-
-  console.log("metadata and finishing route tests OK");
-} finally {
-  await worker.stop();
-}
+});

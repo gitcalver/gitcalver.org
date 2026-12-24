@@ -36,7 +36,6 @@ HUGO   := go tool hugo
 SITE   := site
 PUBLIC := $(SITE)/public
 CACHE  := $(or $(TMPDIR),/tmp)/gcv-hugo-cache
-NODE_BIN := node_modules/.bin
 SHELL_RELEASE := v20261004.2
 SHELL_SHA256 := 1a9505326650bf69cb5b5ff98abf856e9b18d6529c3e7cebc9e0ba07ca735601
 SHELL_PIN_FILES := ROADMAP.md $(SITE)/content/getting-started.md $(SITE)/layouts/home.html
@@ -48,14 +47,16 @@ RENDER := $(HUGO) -s $(SITE) --cacheDir "$(CACHE)" --cleanDestinationDir
 # --no-dev skips the lint tools the build itself doesn't need.
 PY       := uv run --frozen --quiet --no-dev python fonts/build.py
 FONT_TEST := uv run --frozen --quiet --no-dev python -m fonts.test_build
+CF       := ./node_modules/.bin/cf
+RUN      := $(BUN) run --bun --no-install
 FMT       := $(BUN) fmt --no-config
 FMT_FILES := '**/*.{md,json,json5,yaml,yml,toml,ts,js,mjs,cjs}'
 RUFF     := uv run --frozen ruff
 TY       := uv run --frozen ty
 LINKS    := uv run --frozen --quiet --no-dev python check_links.py
-LHCI     := $(NODE_BIN)/lhci
+LHCI     := $(RUN) lhci
 
-.PHONY: build serve fonts diagrams social-card vendor-sh check-toolchain check-diagrams check-fonts check-html check-links check-pins check-css check-worker check-metadata check-accessibility check-interactions lighthouse lint fmt install deploy deploy-preview clean
+.PHONY: build serve fonts diagrams social-card vendor-sh check-toolchain check-diagrams check-fonts check-html check-links check-pins check-css check-worker check-metadata check-accessibility check-interactions lighthouse lint fmt install deploy-dry-run deploy-prebuilt deploy-preview clean
 
 ## build: render the site to site/public, and fail on a _headers line that
 ## Cloudflare would ignore for its length.
@@ -81,12 +82,12 @@ fonts:
 ## social-card: render the 1200×630 PNG from its editable SVG source with the
 ## locked Playwright browser.
 social-card: bun-install
-	node scripts/build-social-card.mjs
+	$(BUN) scripts/build-social-card.mjs
 
 ## diagrams: regenerate the spec's commit-graph figure SVGs from their
 ## gitgraph.js scene definitions (offline, deterministic; no browser).
 diagrams: bun-install
-	node scripts/diagrams/render.mjs
+	$(BUN) scripts/diagrams/render.mjs
 
 # GitHub's release API reports each asset's SHA-256 as assets[].digest (for
 # example "digest": "sha256:1a95..."); the download is checked against it.
@@ -122,7 +123,7 @@ check-toolchain:
 ## check-diagrams: byte-compare the committed figure SVGs with a clean
 ## regeneration from their scene definitions.
 check-diagrams: bun-install
-	node scripts/diagrams/render.mjs --check
+	$(BUN) scripts/diagrams/render.mjs --check
 
 ## check-fonts: byte-compare the committed fonts and favicon with a clean,
 ## pinned regeneration; then prove that comparison and the build's guards
@@ -186,27 +187,27 @@ check-pins:
 check-css: build
 	uv run --frozen --quiet --no-dev python check_css.py $(PUBLIC)
 
-## check-worker: run the built site through Wrangler's local server and assert
+## check-worker: serve the built site in the local Workers runtime and assert
 ## canonical routes, redirects, headers, content types, and private rule files.
 check-worker: build bun-install
-	node tests/worker.mjs
+	$(BUN) test ./tests/worker.test.mjs
 
 ## check-metadata: assert canonical and social metadata, social-card dimensions,
-## the noindex 404 response, and the absence of RSS through local Wrangler.
+## the noindex 404 response, and the absence of RSS in the local Workers runtime.
 check-metadata: build bun-install
-	node tests/metadata.mjs
+	$(BUN) test ./tests/metadata.test.mjs
 
 ## check-accessibility: run Axe and responsive browser assertions at 320px and
 ## desktop widths in both light and dark modes. Install the pinned browser with
 ## `node_modules/.bin/playwright install chromium` before running locally, and
 ## again after any Playwright version change.
 check-accessibility: build bun-install
-	node tests/accessibility.mjs
+	$(BUN) tests/accessibility.mjs
 
 ## check-interactions: exercise keyboard TOCs and scrollspy, Clipboard API and
 ## fallback outcomes, and keyboard-accessible horizontal overflow.
 check-interactions: build bun-install
-	node tests/interactions.mjs
+	$(BUN) tests/interactions.mjs
 
 ## lighthouse: build the site and audit it with Lighthouse
 ## (lighthouse:recommended) via lhci's static server; see lighthouserc.cjs.
@@ -214,11 +215,13 @@ lighthouse: build bun-install
 	$(LHCI) collect --config=lighthouserc.cjs
 	$(LHCI) assert --config=lighthouserc.cjs
 
-## lint: check the formatting of Markdown, JSON, TOML, YAML, and JavaScript,
-## and lint/typecheck the Python tooling; Ruff/ty walk the repo and skip the
-## gitignored .venv, so any new script is covered without listing it here.
+## lint: check the formatting of Markdown, JSON, TOML, YAML, JavaScript, and
+## TypeScript, type-check the Worker config, and lint/typecheck the Python
+## tooling; Ruff/ty walk the repo and skip the gitignored .venv, so any new
+## script is covered without listing it here.
 lint: bun-install actions-lock-verify-local
 	$(FMT) --check $(FMT_FILES)
+	$(BUN) check
 	$(RUFF) format --check .
 	$(RUFF) check .
 	$(TY) check .
@@ -232,20 +235,30 @@ fmt: bun-install
 ## install: install the locked JavaScript tools and the pinned gh extension.
 install: bun-install actions-lock-install
 
-## deploy: upload the rendered site with the locked Wrangler.
+## deploy-dry-run: validate the deploy and write its Build Output to
+## .cloudflare/output, without uploading anything; fail unless the Build Output
+## holds every built file.
+# cf leaves out a path that matches its default .assetsignore rules, such as
+# /functions or .env, and only reports it, so the deploy would lack files that
+# the checks passed on.
+deploy-dry-run: build bun-install
+	$(CF) deploy $(PUBLIC) --dry-run
+	diff -r -x .DS_Store $(PUBLIC) .cloudflare/output/v1/workers/default/assets
+
+## deploy-prebuilt: upload the Build Output that deploy-dry-run wrote.
 # No prerequisites: in CI, a build would replace the files that the checks ran
 # on, and an install would run in the step that holds the deploy token.
-deploy:
-	$(NODE_BIN)/wrangler deploy
+deploy-prebuilt:
+	$(CF) deploy --prebuilt
 
-## deploy-preview: build and upload a version that serves only at its
-## workers.dev preview address.
+## deploy-preview: build and deploy a Worker Preview, which serves only at its
+## workers.dev address.
 deploy-preview: build bun-install
-	$(NODE_BIN)/wrangler versions upload
+	$(CF) previews deploy $(PUBLIC)
 
 ## clean: remove build output
 clean:
-	rm -rf $(SITE)/public $(SITE)/resources
+	rm -rf $(SITE)/public $(SITE)/resources .cloudflare
 
 .PHONY: actions-lock-install actions-lock actions-lock-verify-local actions-lock-verify
 

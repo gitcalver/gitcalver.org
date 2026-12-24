@@ -5,8 +5,8 @@ __pycache__/
 # Dependencies are reproduced from bun.lock.
 /node_modules/
 
-# Wrangler’s local deployment state.
-/.wrangler/
+# cf’s Build Output and local state.
+/.cloudflare/
 
 # Lighthouse CI run artifacts (LHR reports + assertion results).
 /.lighthouseci/

@@ -1,6 +1,7 @@
 // Copyright © 2026 Michael Shields
 // SPDX-License-Identifier: MIT
 
+import { afterAll, test } from "bun:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
@@ -8,6 +9,7 @@ import { startWorker } from "./worker-server.mjs";
 
 const worker = await startWorker();
 const { response } = worker;
+afterAll(worker.stop);
 
 async function expectResponse(
   url,
@@ -37,7 +39,7 @@ async function expectResponse(
   }
 }
 
-try {
+test("pages, redirects, content types, and caching are served as configured", async () => {
   await expectResponse("/", {
     status: 200,
     contentType: /^text\/html\b/,
@@ -123,7 +125,9 @@ try {
     contentType: /^font\/woff2\b/,
     cacheControl: "public, max-age=31536000, immutable",
   });
+});
 
+test("each page's policy allows its inline script and style", async () => {
   for (const url of [
     "/",
     "/getting-started",
@@ -156,7 +160,9 @@ try {
       }
     }
   }
+});
 
+test("rule files are private and a missing page is a 404", async () => {
   await expectResponse("/_headers", { status: 404 });
   await expectResponse("/_redirects", { status: 404 });
   await expectResponse("/not-a-real-page", {
@@ -164,7 +170,14 @@ try {
     contentType: /^text\/html\b/,
     bodyIncludes: /data-page=not-found/,
   });
-  console.log("worker smoke tests OK");
-} finally {
-  await worker.stop();
-}
+});
+
+test("only workers.dev addresses are kept out of search results", async () => {
+  const live = await response("/", { Host: "gitcalver.org" });
+  assert.equal(live.headers.get("x-robots-tag"), null);
+  const preview = await response("/", {
+    Host: "0a1b2c3d-gitcalver-org-site.example.workers.dev",
+  });
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get("x-robots-tag"), "noindex");
+});

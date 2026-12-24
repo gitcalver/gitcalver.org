@@ -2,6 +2,7 @@
   "//": "Copyright © 2026 Michael Shields. SPDX-License-Identifier: MIT",
   "name": "gitcalver.org",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "packageManager": "bun@1.5.0",
   "trustedDependencies": [],
@@ -9,10 +10,11 @@
     "@axe-core/playwright": "4.14.1",
     "@gitgraph/js": "1.4.0",
     "@lhci/cli": "0.18.0",
+    "cf": "1.2.0",
     "jsdom": "31.3.0",
+    "miniflare": "5.20261217.1",
     "playwright": "1.66.1",
-    "prettier": "3.10.3",
-    "wrangler": "4.176.1"
+    "prettier": "3.10.3"
   },
   "optionalDependencies": {
     "@oven/bun-darwin-aarch64": "1.5.0",

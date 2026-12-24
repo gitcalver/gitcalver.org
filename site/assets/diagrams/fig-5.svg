@@ -4,7 +4,7 @@
   width="714"
   height="408"
   role="img"
-  viewBox="-35.40334594726563 -35.69 714 408"
+  viewBox="-35.4 -35.69 714 408"
   aria-labelledby="fig-5-title fig-5-desc"
   font-family="Inter,system-ui,sans-serif"
   font-weight="400"
@@ -508,7 +508,7 @@
     ></rect>
     <text
       x="482"
-      y="0.7300000000000004"
+      y="0.73"
       font-size="9.5"
       fill="var(--text)"
       text-anchor="middle"

@@ -9,7 +9,7 @@
 // attributes and written to site/assets/diagrams/<id>.svg, which the
 // {{< diagram >}} shortcode inlines.
 //
-//   node scripts/diagrams/render.mjs [fig-1 ...]  regenerate (all by default)
+//   bun scripts/diagrams/render.mjs [fig-1 ...]  regenerate (all by default)
 //     --check           byte-compare against the committed files; exit 1 stale
 //     --preview FILE    also write a self-contained HTML page embedding the
 //                       SVGs with the site's design tokens, for visual review
