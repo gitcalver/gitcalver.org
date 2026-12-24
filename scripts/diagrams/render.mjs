@@ -14,7 +14,7 @@
 //     --preview FILE    also write a self-contained HTML page embedding the
 //                       SVGs with the site's design tokens, for visual review
 //     --screenshot DIR  also write light/dark PNGs of each figure via the
-//                       package-lock-pinned Playwright browser (dev only;
+//                       locked Playwright browser (dev only;
 //                       `make diagrams` itself needs no browser)
 
 import assert from "node:assert/strict";

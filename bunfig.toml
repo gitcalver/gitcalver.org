@@ -1,0 +1,9 @@
+# Copyright © 2026 Michael Shields
+# SPDX-License-Identifier: MIT
+
+[fmt]
+proseWrap = "always"
+
+[install]
+# Three days, as in Renovate's npm cooldown.
+minimumReleaseAge = 259200

@@ -2,7 +2,36 @@
 # SPDX-License-Identifier: MIT
 
 # Repo tasks. Hugo is pinned via the `go tool` directive in go.mod, Python and
-# uv via pyproject.toml, and Node tools via package-lock.json.
+# uv via pyproject.toml, Node tools via bun.lock, and Bun as package.json pins
+# it.
+
+.DEFAULT_GOAL := build
+
+# package.json pins Bun as its platform builds. Recipes run this machine's as
+# $(BUN) because GNU Make 3.81, which macOS ships, finds a recipe's command on
+# the PATH it started with; the scripts that recipes run get the exported PATH.
+BUN_BUILD := bun-$(shell uname -sm | LC_ALL=C tr 'A-Z ' 'a-z-' | sed 's/arm64/aarch64/; s/x86_64/x64/')
+BUN := $(CURDIR)/node_modules/@oven/$(BUN_BUILD)/bin/bun
+BUN_VERSION := $(or $(shell sed -n 's/.*"@oven\/$(BUN_BUILD)":[[:space:]]*"\([^"]*\)".*/\1/p' package.json),none)
+export PATH := $(dir $(BUN)):$(PATH)
+
+# Every target that runs Bun depends on bun-install, which runs on every make:
+# bun install finds what is out of date and changes nothing otherwise. bun.lock
+# is a prerequisite because, with no lockfile, bun install --frozen-lockfile
+# installs whatever it resolves and succeeds. CI bootstraps from packageManager,
+# so it must equal the pinned version. The install runs the pinned build when it
+# is current and otherwise a Bun from outside node_modules, since the build it
+# replaces may be broken or too old to read bun.lock. Its report goes to stderr
+# so that stdout carries only the output of the targets that depend on it. bun
+# install only warns when a download fails and keeps an older build, so the
+# version is checked afterwards. The recipe deletes nothing in node_modules,
+# since another make's install may be writing the build.
+.PHONY: bun-install
+bun-install: bun.lock
+	@grep -q '"packageManager":[[:space:]]*"bun@$(BUN_VERSION)"' package.json || { echo "package.json must pin @oven/$(BUN_BUILD) and set packageManager to bun@ that version." >&2; exit 1; }
+	@if test "$$($(BUN) --version 2>/dev/null)" = "$(BUN_VERSION)"; then $(BUN) install --frozen-lockfile >&2; else PATH='$(subst ','\'',$(subst $(dir $(BUN)):,,$(PATH)))' bun install --frozen-lockfile >&2; fi
+	@test "$$($(BUN) --version 2>/dev/null)" = "$(BUN_VERSION)" || { echo "bun install did not install Bun $(BUN_VERSION) at $(BUN). Remove node_modules/@oven/$(BUN_BUILD)/package.json and run make again; if that fails, run bun pm cache rm first." >&2; exit 1; }
+
 HUGO   := go tool hugo
 SITE   := site
 PUBLIC := $(SITE)/public
@@ -19,13 +48,14 @@ RENDER := $(HUGO) -s $(SITE) --cacheDir "$(CACHE)" --cleanDestinationDir
 # --no-dev skips the lint tools the build itself doesn't need.
 PY       := uv run --frozen --quiet --no-dev python fonts/build.py
 FONT_TEST := uv run --frozen --quiet --no-dev python -m fonts.test_build
-PRETTIER := $(NODE_BIN)/prettier '**/*.md'
+FMT       := $(BUN) fmt --no-config
+FMT_FILES := '**/*.{md,json,json5,yaml,yml,toml,ts,js,mjs,cjs}'
 RUFF     := uv run --frozen ruff
 TY       := uv run --frozen ty
 LINKS    := uv run --frozen --quiet --no-dev python check_links.py
 LHCI     := $(NODE_BIN)/lhci
 
-.PHONY: build serve fonts diagrams social-card vendor-sh check-toolchain check-diagrams check-fonts check-html check-links check-pins check-css check-worker check-metadata check-accessibility check-interactions lighthouse lint fmt deploy deploy-preview clean
+.PHONY: build serve fonts diagrams social-card vendor-sh check-toolchain check-diagrams check-fonts check-html check-links check-pins check-css check-worker check-metadata check-accessibility check-interactions lighthouse lint fmt install deploy deploy-preview clean
 
 ## build: render the site to site/public, and fail on a _headers line that
 ## Cloudflare would ignore for its length.
@@ -49,13 +79,13 @@ fonts:
 	$(PY) build $(PUBLIC)
 
 ## social-card: render the 1200×630 PNG from its editable SVG source with the
-## package-lock-pinned Playwright browser.
-social-card:
+## locked Playwright browser.
+social-card: bun-install
 	node scripts/build-social-card.mjs
 
 ## diagrams: regenerate the spec's commit-graph figure SVGs from their
 ## gitgraph.js scene definitions (offline, deterministic; no browser).
-diagrams:
+diagrams: bun-install
 	node scripts/diagrams/render.mjs
 
 # GitHub's release API reports each asset's SHA-256 as assets[].digest (for
@@ -65,8 +95,8 @@ diagrams:
 ## re-pad the Markdown tables they sit in. Fails unless the download matches the
 ## digest GitHub reports for the release. Verify with check-html in a separate
 ## make invocation: this one has already read the old SHELL_SHA256.
-vendor-sh:
-	@set -e; test -x $(NODE_BIN)/prettier || { echo "FAIL: $(NODE_BIN)/prettier not found; run npm ci"; exit 1; }; \
+vendor-sh: bun-install
+	@set -e; \
 	script=$$(mktemp); trap 'rm -f "$$script"' EXIT; trap 'exit 1' HUP INT TERM; \
 	curl -fsSL -o "$$script" '$(SHELL_URL)'; \
 	sha=$$(shasum -a 256 "$$script"); sha=$${sha%% *}; \
@@ -76,24 +106,22 @@ vendor-sh:
 	grep -qxF 'SHELL_RELEASE := $(SHELL_RELEASE)' Makefile && grep -qxF "SHELL_SHA256 := $$sha" Makefile || { echo "FAIL: cannot set SHELL_RELEASE and SHELL_SHA256 in Makefile"; exit 1; }; \
 	cp "$$script" $(SITE)/static/gitcalver.sh; \
 	perl -pi -e 's/v[0-9]{8}\.[0-9]+/$(SHELL_RELEASE)/g' $(SHELL_PIN_FILES); \
-	$(NODE_BIN)/prettier --log-level warn --write $(filter %.md,$(SHELL_PIN_FILES)); \
+	$(FMT) $(filter %.md,$(SHELL_PIN_FILES)); \
 	echo "vendored $(SHELL_RELEASE) ($$sha)"
 	@$(MAKE) --no-print-directory check-pins
 
-## check-toolchain: fail unless the exact Node, npm, and Python versions
-## pinned for reproducible site work are active and uv meets the floor in
-## pyproject.toml (uv can't be pinned exactly: Homebrew supplies whatever
-## is current).
+## check-toolchain: fail unless the exact Node and Python versions pinned for
+## reproducible site work are active and uv meets the floor in pyproject.toml
+## (uv can't be pinned exactly: Homebrew supplies whatever is current).
 check-toolchain:
 	@expected=$$(cat .node-version); test "$$(node --version)" = "v$$expected" || { echo "FAIL: Node $$expected required"; exit 1; }
-	@expected=$$(node -p "require('./package.json').packageManager.slice(4)"); test "$$(npm --version)" = "$$expected" || { echo "FAIL: npm $$expected required"; exit 1; }
 	@expected=$$(sed -n 's/^required-version = ">=\(.*\)"$$/\1/p' pyproject.toml); test -n "$$expected" || { echo "FAIL: cannot parse required-version in pyproject.toml"; exit 1; }; test "$$(printf '%s\n%s\n' "$$expected" "$$(uv --version | awk '{print $$2}')" | sort -V | head -n1)" = "$$expected" || { echo "FAIL: uv >=$$expected required"; exit 1; }
 	@expected=$$(sed -n 's/^requires-python = "==\(.*\)"$$/\1/p' pyproject.toml); test -n "$$expected" || { echo "FAIL: cannot parse requires-python in pyproject.toml"; exit 1; }; test "$$(uv run --frozen --quiet python --version)" = "Python $$expected" || { echo "FAIL: Python $$expected required"; exit 1; }
 	@echo "toolchain check OK"
 
 ## check-diagrams: byte-compare the committed figure SVGs with a clean
 ## regeneration from their scene definitions.
-check-diagrams:
+check-diagrams: bun-install
 	node scripts/diagrams/render.mjs --check
 
 ## check-fonts: byte-compare the committed fonts and favicon with a clean,
@@ -158,56 +186,61 @@ check-pins:
 check-css: build
 	uv run --frozen --quiet --no-dev python check_css.py $(PUBLIC)
 
-## check-worker: run the built site through locked local Wrangler and assert
+## check-worker: run the built site through Wrangler's local server and assert
 ## canonical routes, redirects, headers, content types, and private rule files.
-check-worker: build
-	npm run test:worker
+check-worker: build bun-install
+	node tests/worker.mjs
 
 ## check-metadata: assert canonical and social metadata, social-card dimensions,
 ## the noindex 404 response, and the absence of RSS through local Wrangler.
-check-metadata: build
-	npm run test:metadata
+check-metadata: build bun-install
+	node tests/metadata.mjs
 
 ## check-accessibility: run Axe and responsive browser assertions at 320px and
 ## desktop widths in both light and dark modes. Install the pinned browser with
 ## `node_modules/.bin/playwright install chromium` before running locally, and
 ## again after any Playwright version change.
-check-accessibility: build
-	npm run test:accessibility
+check-accessibility: build bun-install
+	node tests/accessibility.mjs
 
 ## check-interactions: exercise keyboard TOCs and scrollspy, Clipboard API and
 ## fallback outcomes, and keyboard-accessible horizontal overflow.
-check-interactions: build
-	npm run test:interactions
+check-interactions: build bun-install
+	node tests/interactions.mjs
 
 ## lighthouse: build the site and audit it with Lighthouse
 ## (lighthouse:recommended) via lhci's static server; see lighthouserc.cjs.
-lighthouse: build
+lighthouse: build bun-install
 	$(LHCI) collect --config=lighthouserc.cjs
 	$(LHCI) assert --config=lighthouserc.cjs
 
-## lint: check Markdown formatting and lint/typecheck the Python tooling;
-## Ruff/ty walk the repo and skip the gitignored .venv, so any new script is
-## covered without listing it here.
-lint: actions-lock-verify-local
-	$(PRETTIER) --check
+## lint: check the formatting of Markdown, JSON, TOML, YAML, and JavaScript,
+## and lint/typecheck the Python tooling; Ruff/ty walk the repo and skip the
+## gitignored .venv, so any new script is covered without listing it here.
+lint: bun-install actions-lock-verify-local
+	$(FMT) --check $(FMT_FILES)
 	$(RUFF) format --check .
 	$(RUFF) check .
 	$(TY) check .
 
-## fmt: auto-format Markdown and apply safe Python fixes + formatting
-fmt:
-	$(PRETTIER) --write
+## fmt: auto-format the files that lint checks and apply safe Python fixes
+fmt: bun-install
+	$(FMT) $(FMT_FILES)
 	$(RUFF) check --fix .
 	$(RUFF) format .
 
-## deploy: upload the rendered site with the package-lock-pinned Wrangler.
+## install: install the locked JavaScript tools and the pinned gh extension.
+install: bun-install actions-lock-install
+
+## deploy: upload the rendered site with the locked Wrangler.
+# No prerequisites: in CI, a build would replace the files that the checks ran
+# on, and an install would run in the step that holds the deploy token.
 deploy:
-	npm run deploy
+	$(NODE_BIN)/wrangler deploy
 
 ## deploy-preview: build and upload a version that serves only at its
 ## workers.dev preview address.
-deploy-preview: build
+deploy-preview: build bun-install
 	$(NODE_BIN)/wrangler versions upload
 
 ## clean: remove build output
@@ -216,8 +249,12 @@ clean:
 
 .PHONY: actions-lock-install actions-lock actions-lock-verify-local actions-lock-verify
 
+# `gh extension install` leaves an installed extension unchanged, and `--force`
+# upgrades an out-of-date one to the latest release, unpinned. Remove it first.
 actions-lock-install:
-	gh extension install github/gh-actions-lock --pin v0.5.1 --force
+	installed=$$(gh extension list) && \
+		if printf '%s\n' "$$installed" | grep -q '^gh actions-lock[[:space:]]'; then gh extension remove actions-lock; fi
+	gh extension install github/gh-actions-lock --pin v0.5.1
 
 actions-lock:
 	gh actions-lock --no-interactive

@@ -2,3 +2,7 @@
 site/public/
 site/resources/
 /.worktrees/
+# Local tool files that only a global Git ignore lists: bun fmt does not read
+# that list.
+.claude/
+.playwright-mcp/

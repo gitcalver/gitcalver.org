@@ -17,22 +17,24 @@ The implementations live in separate repositories:
 
 ## Work on the site
 
-The site is built with Hugo. Node is pinned in `.node-version`; `pyproject.toml`
-pins Python exactly and sets a uv version floor, and npm and Python dependencies
-are locked in `package-lock.json` and `uv.lock`.
+The site is built with Hugo. Node is pinned in `.node-version` and Bun in
+`package.json`; `pyproject.toml` pins Python exactly and sets a uv version
+floor, and JavaScript and Python dependencies are locked in `bun.lock` and
+`uv.lock`. The `make` targets that need a JavaScript tool install it first; the
+first install needs a Bun on `PATH`.
 
 ```sh
-npm ci       # install the locked Node tooling
 make build   # render to site/public
 make serve   # run the local development server
-make lint    # check Markdown and Python tooling
+make lint    # check formatting and the Python tooling
 ```
 
 Each `Makefile` target has a `##` description, and CI runs the `check-*` guards.
 `make check-accessibility`, `make check-interactions`, and `make social-card`
 need the locked browser, installed with
 `node_modules/.bin/playwright install chromium` and reinstalled after any
-Playwright version change.
+Playwright version change. On a fresh checkout, run `make bun-install` before
+installing it.
 
 Run `make fonts` and commit the regenerated font files whenever rendered text
 introduces a codepoint that the current subsets lack.
