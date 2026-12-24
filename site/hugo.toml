@@ -20,3 +20,8 @@ guessSyntax = false
 
 [markup.goldmark.renderer]
 unsafe = true
+
+# Hugo's own link hook rewrites a Markdown link to the page's slash form, which
+# the Worker answers with a redirect. Without it a link is emitted as written.
+[markup.goldmark.renderHooks.link]
+useEmbedded = "never"

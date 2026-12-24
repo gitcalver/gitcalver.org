@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright © 2026 Michael Shields
 # SPDX-License-Identifier: MIT
-"""Check internal links and fragments in a rendered GitCalVer site.
+"""Check that internal links in a rendered GitCalVer site need no redirect.
 
   python check_links.py <rendered-site-dir>
 
@@ -26,8 +26,8 @@ class Document(HTMLParser):
         attributes = dict(attrs)
         if identifier := attributes.get("id"):
             self.ids.add(identifier)
-        if tag == "a" and (href := attributes.get("href")):
-            self.links.append(href)
+        if tag == "a" and "href" in attributes:
+            self.links.append(attributes["href"] or "")
 
 
 def route_for(path: pathlib.Path, root: pathlib.Path) -> str:
@@ -50,54 +50,28 @@ def load_documents(root: pathlib.Path) -> dict[str, Document]:
     return documents
 
 
-def load_redirects(root: pathlib.Path) -> dict[str, str]:
-    redirects: dict[str, str] = {}
+def load_redirects(root: pathlib.Path) -> set[str]:
     path = root / "_redirects"
     if not path.exists():
-        return redirects
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        source, target, *_ = line.split()
-        if "*" not in source:
-            redirects[source] = target
-    return redirects
+        return set()
+    return {
+        line.split()[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
 
 
-def normalize(path: str) -> str:
-    normalized = posixpath.normpath(unquote(path))
-    return normalized if normalized.startswith("/") else "/" + normalized
-
-
-def resolve(
-    source: str,
-    href: str,
-    redirects: dict[str, str],
-) -> tuple[str, str] | None:
+def resolve(source: str, href: str) -> tuple[str, str] | None:
     parsed = urlsplit(href)
-    if parsed.scheme or parsed.netloc:
+    if parsed.netloc != "gitcalver.org" and (parsed.scheme or parsed.netloc):
         return None
+    base = "/" if parsed.netloc else source
+    path = unquote(urljoin(base, parsed.path)) if parsed.path else base
+    return path, unquote(parsed.fragment)
 
-    if not parsed.path:
-        path = normalize(source)
-    elif parsed.path.startswith("/"):
-        path = normalize(parsed.path)
-    else:
-        path = normalize(urljoin(source, parsed.path))
-    fragment = unquote(parsed.fragment)
 
-    visited: set[str] = set()
-    while target := redirects.get(path):
-        if path in visited:
-            sys.exit(f"redirect loop while checking {path}")
-        visited.add(path)
-        parsed_target = urlsplit(target)
-        if parsed_target.scheme or parsed_target.netloc:
-            return None
-        path = normalize(urljoin(path, parsed_target.path))
-        fragment = unquote(parsed_target.fragment) or fragment
-    return path, fragment
+def served_form(path: str) -> bool:
+    return path == posixpath.normpath(path) and not path.endswith(".html")
 
 
 def check(root: pathlib.Path) -> None:
@@ -112,10 +86,16 @@ def check(root: pathlib.Path) -> None:
 
     for source, document in documents.items():
         for href in document.links:
-            resolved = resolve(source, href, redirects)
+            if not href:
+                problems.append(f"{source}: empty href")
+                continue
+            resolved = resolve(source, href)
             if resolved is None:
                 continue
             target, fragment = resolved
+            if not served_form(target) or target in redirects:
+                problems.append(f"{source}: {href!r} goes through a redirect")
+                continue
             if target not in documents and target not in assets:
                 problems.append(f"{source}: {href!r} points to missing {target}")
                 continue

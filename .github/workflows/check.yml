@@ -82,6 +82,7 @@ jobs:
         with:
           name: site
           path: site/public
+          include-hidden-files: true
           if-no-files-found: error
 
   accessibility:

@@ -171,8 +171,8 @@ _KEYWORD = re.compile(r"[a-z][a-z0-9-]*")
 
 def css_snippets(html_dir: str) -> list[tuple[str, str]]:
     """Every <style> element and style attribute in the rendered HTML as
-    (page, css) pairs — main.css is inlined into each page, and the figure
-    SVGs carry style attributes, so this sees all the CSS a browser does."""
+    (page, css) pairs — main.css is inlined into each page, so this sees all
+    the CSS a browser does."""
     root = pathlib.Path(html_dir)
     snippets: list[tuple[str, str]] = []
     for p in _pages(html_dir):

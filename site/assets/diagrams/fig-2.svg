@@ -6,11 +6,8 @@
   role="img"
   viewBox="-84.98099487304687 -75 665 763"
   aria-labelledby="fig-2-title fig-2-desc"
-  style="
-    font-family: Inter, system-ui, sans-serif;
-    font-weight: 400;
-    font-synthesis: none;
-  "
+  font-family="Inter,system-ui,sans-serif"
+  font-weight="400"
 >
   <title id="fig-2-title">
     First-parent counting is fragile; all-parent counting is not
@@ -108,16 +105,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text-soft)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             O
           </text>
@@ -155,16 +149,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C1
           </text>
@@ -202,16 +193,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             F1
           </text>
@@ -249,16 +237,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C2
           </text>
@@ -296,16 +281,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             F2
           </text>
@@ -343,16 +325,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C3
           </text>
@@ -390,16 +369,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C4
           </text>
@@ -635,16 +611,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text-soft)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               O
             </text>
@@ -683,16 +656,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text-soft)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C1
             </text>
@@ -730,16 +700,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               F1
             </text>
@@ -778,16 +745,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text-soft)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C2
             </text>
@@ -825,16 +789,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               F2
             </text>
@@ -873,16 +834,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text-soft)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C3
             </text>
@@ -921,16 +879,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text-soft)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C4
             </text>
@@ -968,16 +923,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               M
             </text>
@@ -1281,16 +1233,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text-soft)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               O
             </text>
@@ -1328,16 +1277,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C1
             </text>
@@ -1375,16 +1321,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               F1
             </text>
@@ -1422,16 +1365,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C2
             </text>
@@ -1469,16 +1409,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               F2
             </text>
@@ -1516,16 +1453,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C3
             </text>
@@ -1563,16 +1497,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               C4
             </text>
@@ -1610,16 +1541,13 @@
             <text
               alignment-baseline="central"
               dominant-baseline="central"
-              style="
-                font:
-                  400 13px Inter,
-                  system-ui,
-                  sans-serif;
-              "
               text-anchor="middle"
               x="16"
               y="16"
               fill="var(--text)"
+              font-size="13"
+              font-weight="400"
+              font-family="Inter,system-ui,sans-serif"
             >
               M
             </text>

@@ -25,11 +25,13 @@ TY       := uv run --frozen ty
 LINKS    := uv run --frozen --quiet --no-dev python check_links.py
 LHCI     := $(NODE_BIN)/lhci
 
-.PHONY: build serve fonts diagrams social-card vendor-sh check-toolchain check-diagrams check-fonts check-html check-links check-pins check-css check-worker check-metadata check-accessibility check-interactions lighthouse lint fmt deploy clean
+.PHONY: build serve fonts diagrams social-card vendor-sh check-toolchain check-diagrams check-fonts check-html check-links check-pins check-css check-worker check-metadata check-accessibility check-interactions lighthouse lint fmt deploy deploy-preview clean
 
-## build: render the site to site/public
+## build: render the site to site/public, and fail on a _headers line that
+## Cloudflare would ignore for its length.
 build:
 	$(RENDER)
+	@awk 'length > 2000 { print "FAIL: _headers line " NR " is over 2,000 characters"; exit 1 }' $(PUBLIC)/_headers
 
 ## serve: live-reloading dev server
 serve:
@@ -202,6 +204,11 @@ fmt:
 ## deploy: upload the rendered site with the package-lock-pinned Wrangler.
 deploy:
 	npm run deploy
+
+## deploy-preview: build and upload a version that serves only at its
+## workers.dev preview address.
+deploy-preview: build
+	$(NODE_BIN)/wrangler versions upload
 
 ## clean: remove build output
 clean:

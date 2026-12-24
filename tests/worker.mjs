@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { JSDOM } from "jsdom";
 import { startWorker } from "./worker-server.mjs";
 
 const worker = await startWorker();
@@ -121,6 +123,39 @@ try {
     contentType: /^font\/woff2\b/,
     cacheControl: "public, max-age=31536000, immutable",
   });
+
+  for (const url of [
+    "/",
+    "/getting-started",
+    "/compatibility",
+    "/spec/0.1",
+    "/spec/0.2",
+    "/spec/0.3",
+    "/go",
+    "/not-a-real-page",
+  ]) {
+    const page = await response(url);
+    const policy = page.headers.get("content-security-policy") ?? "";
+    assert.match(policy, /^default-src 'none';/, `${url} policy`);
+    const { document } = new JSDOM(await page.text()).window;
+    for (const element of document.querySelectorAll("script, style")) {
+      const hash = createHash("sha256")
+        .update(element.textContent)
+        .digest("base64");
+      assert(
+        policy.includes(`'sha256-${hash}'`),
+        `${url} policy allows its inline ${element.localName}`,
+      );
+    }
+    for (const element of document.querySelectorAll("*")) {
+      for (const { name } of element.attributes) {
+        assert(
+          name !== "style" && !name.startsWith("on"),
+          `${url} has no ${name} attribute, which the policy blocks`,
+        );
+      }
+    }
+  }
 
   await expectResponse("/_headers", { status: 404 });
   await expectResponse("/_redirects", { status: 404 });

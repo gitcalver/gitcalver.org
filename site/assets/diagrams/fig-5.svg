@@ -6,11 +6,8 @@
   role="img"
   viewBox="-35.40334594726563 -35.69 714 408"
   aria-labelledby="fig-5-title fig-5-desc"
-  style="
-    font-family: Inter, system-ui, sans-serif;
-    font-weight: 400;
-    font-synthesis: none;
-  "
+  font-family="Inter,system-ui,sans-serif"
+  font-weight="400"
 >
   <title id="fig-5-title">
     Publication continuity checks reachability and date
@@ -103,16 +100,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text-soft)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             O
           </text>
@@ -148,16 +142,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C1
           </text>
@@ -193,16 +184,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             F1
           </text>
@@ -238,16 +226,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C2
           </text>
@@ -283,16 +268,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             F2
           </text>
@@ -328,16 +310,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C3
           </text>
@@ -373,16 +352,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             C4
           </text>
@@ -418,16 +394,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             M
           </text>
