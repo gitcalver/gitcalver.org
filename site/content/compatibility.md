@@ -9,7 +9,7 @@ description:
 GitCalVer’s base version is always `YYYYMMDD.N`. Some ecosystems accept that
 directly; ecosystems that require three-part Semantic Versions need a prefix.
 This page is current, nonnormative integration guidance. The
-[versioned specification](/spec) defines the algorithm.
+[versioned specification](/spec/0.3) defines the algorithm.
 
 ## Published versions
 

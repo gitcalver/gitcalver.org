@@ -68,8 +68,6 @@ Never hand-edit these; change the source and regenerate.
   `site/content/spec/0.3.md` needs it, for the `<figure>` and `<figcaption>`
   wrappers around its diagram shortcodes and the `<br>` that keeps its exit-code
   table inside the prose column.
-- Analytics is Cloudflare Web Analytics in automatic mode: the edge injects the
-  beacon. Don't add a manual analytics `<script>`, or page views double-count.
 
 ## Deployment
 
@@ -78,22 +76,37 @@ The Check workflow deploys the `gitcalver-org-site` static assets Worker on
 `make check-worker check-metadata`. Deploy waits for all five check jobs and
 runs `make deploy` on the downloaded files. The `production` environment
 supplies `CLOUDFLARE_API_TOKEN` and the repository variable
-`CLOUDFLARE_ACCOUNT_ID` selects the account. Keep automatic production builds
-disabled in Cloudflare Workers Builds.
+`CLOUDFLARE_ACCOUNT_ID` selects the account.
 
-For Cloudflare preview builds, match `GO_VERSION` to `go.mod` and set
-`SKIP_DEPENDENCY_INSTALL=true`. The build command is `npm ci && make build`.
-Hugo comes from `go.mod` and the fonts are committed, so previews need no system
-Hugo or Python environment.
+The repository is not connected to Cloudflare Workers Builds, which would deploy
+a push to `main` without waiting for the checks. `make deploy-preview` uploads
+the working tree as a version with a `workers.dev` preview address.
 
-Routing (`wrangler.jsonc`, `site/static/_redirects`, `_headers`; all exercised
-by `make check-worker`):
+Routing (`wrangler.jsonc`, `site/static/_redirects`, `site/assets/_headers`; all
+exercised by `make check-worker`):
 
 - Canonical URLs have no trailing slash (`/getting-started`); the slash form
-  307-redirects. Keep hand-written internal links no-slash.
-  `layouts/sitemap.xml` is custom for the same reason.
+  307-redirects. Hugo's embedded link hook is off (`site/hugo.toml`), so a
+  Markdown link is emitted as written: write internal links no-slash, in
+  Markdown and in layouts. `layouts/sitemap.xml` is custom for the same reason.
+  `make check-links` fails on an internal link that would be answered with a
+  redirect.
 - `/spec` and `/spec/` are not pages; `_redirects` 302s both to the current spec
-  version.
+  version, for visitors who type or bookmark them. Pages link to the current
+  version itself. A new spec version changes `site/static/_redirects`, the
+  `/spec/0.3` links in `layouts/baseof.html`, `home.html`, `404.html` and
+  `content/compatibility.md`, the `/spec` checks in the Makefile's `check-html`,
+  and `currentSpec` in `tests/worker.mjs`. No check fails on a link left
+  pointing at the older version.
+- `site/assets/_headers` is a template, published from `layouts/home.html`. Its
+  content security policy allows the one inline script and the one inline style
+  sheet by hash, which `layouts/_partials/inline-js.html` and `inline-css.html`
+  compute from the same resources that `baseof.html` inlines. A `style`
+  attribute or an inline event handler is blocked, so layouts use classes, the
+  figure scenes write SVG presentation attributes, and an aligned table column
+  fails the build. `make check-worker` asserts all of this on the served pages.
+  The policy also blocks third-party scripts, including Cloudflare Web
+  Analytics.
 - `/sh` redirects to `/gitcalver.sh`, the install script vendored from
   `gitcalver/sh`, because Workers Static Assets reject a 200-proxy to an
   external URL. To bump the release, set `SHELL_RELEASE` in the `Makefile`

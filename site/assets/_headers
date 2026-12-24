@@ -1,0 +1,15 @@
+/*
+  Cache-Control: public, max-age=600
+  Content-Security-Policy: default-src 'none'; script-src '{{ (partial "inline-js.html" .).Data.Integrity }}'; style-src '{{ (partial "inline-css.html" .).Data.Integrity }}'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Matching rules combine, so this one detaches the value that /* set.
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Plain text, so that the install script can be read before it is piped to sh.
+/gitcalver.sh
+  Content-Type: text/plain; charset=utf-8
+
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

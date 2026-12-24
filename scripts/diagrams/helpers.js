@@ -679,11 +679,14 @@
       `${box.x - pad} ${box.y - pad} ${width} ${height}`,
     );
     svg.setAttribute("aria-labelledby", `${id}-title ${id}-desc`);
-    svg.setAttribute(
-      "style",
-      "font-family:Inter,system-ui,sans-serif;" +
-        "font-weight:400;font-synthesis:none",
-    );
+    svg.setAttribute("font-family", "Inter,system-ui,sans-serif");
+    svg.setAttribute("font-weight", "400");
+    for (const node of svg.querySelectorAll("text[style]")) {
+      node.removeAttribute("style");
+      node.setAttribute("font-size", "13");
+      node.setAttribute("font-weight", "400");
+      node.setAttribute("font-family", "Inter,system-ui,sans-serif");
+    }
 
     const doc = svg.ownerDocument;
     const descNode = doc.createElementNS(NS, "desc");

@@ -6,11 +6,8 @@
   role="img"
   viewBox="4 -30.659 652 364"
   aria-labelledby="fig-3-title fig-3-desc"
-  style="
-    font-family: Inter, system-ui, sans-serif;
-    font-weight: 400;
-    font-synthesis: none;
-  "
+  font-family="Inter,system-ui,sans-serif"
+  font-weight="400"
 >
   <title id="fig-3-title">A merge grows the date cohort from 4 to 21</title>
   <desc id="fig-3-desc">
@@ -80,16 +77,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             m1
           </text>
@@ -125,16 +119,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             m2
           </text>
@@ -170,16 +161,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             m3
           </text>
@@ -215,16 +203,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             m4
           </text>
@@ -315,16 +300,13 @@
           <text
             alignment-baseline="central"
             dominant-baseline="central"
-            style="
-              font:
-                400 13px Inter,
-                system-ui,
-                sans-serif;
-            "
             text-anchor="middle"
             x="16"
             y="16"
             fill="var(--text)"
+            font-size="13"
+            font-weight="400"
+            font-family="Inter,system-ui,sans-serif"
           >
             M
           </text>

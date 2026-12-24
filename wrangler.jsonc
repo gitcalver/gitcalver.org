@@ -3,6 +3,10 @@
 {
   "name": "gitcalver-org-site",
   "compatibility_date": "2026-06-08",
+  // With no route here, workers_dev defaults to true and would serve a second
+  // public copy of the site; preview_urls follows it unless set.
+  "workers_dev": false,
+  "preview_urls": true,
   "assets": {
     "directory": "./site/public",
     // Canonical page URLs carry no trailing slash: /compatibility serves

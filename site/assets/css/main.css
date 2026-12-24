@@ -230,6 +230,7 @@ header.site-header{
 section{padding:108px 0 78px;scroll-margin-top:78px}
 section.wrap{padding-top:108px;padding-bottom:78px}
 .sec-head{margin-bottom:38px;max-width:60ch}
+.sec-head.tight{margin-bottom:18px}
 .sec-head h2{font-size:clamp(24px,3.4vw,32px);font-weight:600;letter-spacing:-0.02em;line-height:1.15;text-wrap:balance}
 .sec-head p{color:var(--text-soft);font-size:17px;margin-top:14px;text-wrap:pretty}
 .divider{border:none;border-top:1px solid var(--border)}
@@ -276,6 +277,7 @@ section.not-found{
   font-family:var(--font-mono);font-size:12px;color:var(--muted);
 }
 .code pre{padding:20px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:14px;line-height:1.75}
+.code.ci{margin-top:24px}
 .code .cm{color:var(--muted)}
 .code .pr{color:var(--count)}
 .code .out{color:var(--date);font-weight:500}
@@ -313,6 +315,7 @@ section.not-found{
 .step p code{font-family:var(--font-mono);background:var(--bg-sunk);padding:1px 6px;border-radius:5px;font-size:.9em}
 
 /* impl list */
+.impls{margin-top:34px}
 .impl{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
 .impl a,.impl .static-row{
   display:flex;align-items:center;gap:18px;padding:20px 22px;text-decoration:none;

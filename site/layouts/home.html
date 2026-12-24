@@ -1,5 +1,8 @@
 {{- /* Copyright © 2026 Michael Shields. SPDX-License-Identifier: CC-BY-4.0 */ -}}
 {{ define "main" }}
+{{- /* _headers is a template because its policy names the hashes of the inline
+       script and style sheet. No page links to it, so it is published here. */ -}}
+{{- (resources.Get "_headers" | resources.ExecuteAsTemplate "_headers" .).Publish -}}
 {{- $n := now.UTC -}}
 {{- $today := $n.Format "20060102" -}}
 {{- $Y := $n.Format "2006" -}}
@@ -84,7 +87,7 @@
   <h2 class="visually-hidden">How it works</h2>
   <div class="two-col">
     <div>
-      <div class="sec-head" style="margin-bottom: 18px">
+      <div class="sec-head tight">
         <p>
           GitCalVer is a deterministic function of history. Give it a commit,
           get its version. Give it a clean version, get the commit back.
@@ -218,7 +221,7 @@
       </div>
     </div>
   </div>
-  <a class="more" href="/spec">Read the full specification →</a>
+  <a class="more" href="/spec/0.3">Read the full specification →</a>
 </section>
 
 <hr class="divider" />
@@ -280,7 +283,7 @@ chmod +x gitcalver.sh</pre>
     </div>
   </div>
 
-  <div style="margin-top: 34px">
+  <div class="impls">
     <div class="impl">
       <a href="https://github.com/gitcalver/sh" rel="noopener">
         <span class="badge">sh</span>
@@ -329,7 +332,7 @@ chmod +x gitcalver.sh</pre>
   </div>
 
   <!-- CI snippet -->
-  <div class="code" style="margin-top: 24px">
+  <div class="code ci">
     <div class="bar">
       <span>.github/workflows/release.yml</span>
       <span class="copy-control">
