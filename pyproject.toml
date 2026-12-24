@@ -10,10 +10,7 @@ version = "0"
 # Exact pin — this alone selects the interpreter uv installs (there is no
 # .python-version, so Cloudflare's build image doesn't install Python either).
 requires-python = "==3.15.3"
-dependencies = [
-  "fonttools[woff]==4.69.1",
-  "brotli==1.2.1",
-]
+dependencies = ["fonttools[woff]==4.69.1", "brotli==1.2.1"]
 
 [dependency-groups]
 dev = ["ruff", "ty"]
@@ -34,12 +31,12 @@ target-version = "py314"
 select = ["ALL"]
 ignore = [
   "ANN401", # typing.Any
-  "C90",    # cyclomatic complexity
-  "D",      # pydocstyle (disable docstring rules)
-  "PLR09",  # "too many" branches, arguments, etc.
-  "S603",   # subprocess output
-  "S607",   # subprocess using path
-  "T201",   # print()
+  "C90", # cyclomatic complexity
+  "D", # pydocstyle (disable docstring rules)
+  "PLR09", # "too many" branches, arguments, etc.
+  "S603", # subprocess output
+  "S607", # subprocess using path
+  "T201", # print()
   "RUF001", # ambiguous Unicode character in string
   "RUF002", # ambiguous Unicode character in docstring
   "RUF003", # ambiguous Unicode character in comment
