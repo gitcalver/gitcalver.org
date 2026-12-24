@@ -73,17 +73,18 @@ Never hand-edit these; change the source and regenerate.
 
 ## Deployment
 
-A Cloudflare **Worker (Static Assets)** serves the site; **Workers Builds**
-builds and deploys it from `main` (build `npm ci && make build`, output
-`site/public`; deploy `npm run deploy`). Settings that live only in the
-dashboard:
+The Check workflow deploys the `gitcalver-org-site` static assets Worker on
+`main`. The Worker job uploads `site/public` after
+`make check-worker check-metadata`. Deploy waits for all five check jobs and
+runs `make deploy` on the downloaded files. The `production` environment
+supplies `CLOUDFLARE_API_TOKEN` and the repository variable
+`CLOUDFLARE_ACCOUNT_ID` selects the account. Keep automatic production builds
+disabled in Cloudflare Workers Builds.
 
-- `GO_VERSION` must match the `go` directive in `go.mod`. There is no
-  `HUGO_VERSION`; Hugo comes from `go.mod`.
-- `SKIP_DEPENDENCY_INSTALL=true` must stay set, or the build image runs
-  `uv sync` with its own unpinnable uv, which the build doesn't need (fonts are
-  committed). It also disables the automatic `npm clean-install`, hence `npm ci`
-  in the build command.
+For Cloudflare preview builds, match `GO_VERSION` to `go.mod` and set
+`SKIP_DEPENDENCY_INSTALL=true`. The build command is `npm ci && make build`.
+Hugo comes from `go.mod` and the fonts are committed, so previews need no system
+Hugo or Python environment.
 
 Routing (`wrangler.jsonc`, `site/static/_redirects`, `_headers`; all exercised
 by `make check-worker`):

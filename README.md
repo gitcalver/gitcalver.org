@@ -37,9 +37,9 @@ Playwright version change.
 Run `make fonts` and commit the regenerated font files whenever rendered text
 introduces a codepoint that the current subsets lack.
 
-The deployed site is served by a Cloudflare Static Assets Worker. Workers Builds
-runs `npm ci && make build`, then `npm run deploy`, which invokes the locked
-Wrangler. `make check-worker` exercises the same configuration locally.
-Canonical pages omit trailing slashes; keep internal links in that form.
+GitHub Actions deploys the Cloudflare Static Assets Worker from `main` after the
+Check workflow’s tests pass. It deploys the same `site/public` files that
+`make check-worker check-metadata` tested with the locked Wrangler. Canonical
+pages omit trailing slashes. Keep internal links in that form.
 
 See [ROADMAP.md](ROADMAP.md) for release status and planned work.
