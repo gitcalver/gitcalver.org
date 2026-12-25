@@ -37,7 +37,8 @@ Playwright version change. On a fresh checkout, run `make bun-install` before
 installing it.
 
 Run `make fonts` and commit the regenerated font files whenever rendered text
-introduces a codepoint that the current subsets lack.
+introduces a codepoint that the Inter subsets lack. IBM Plex Mono is served as
+IBM's own files; see [fonts/README.md](fonts/README.md).
 
 GitHub Actions deploys the Cloudflare Static Assets Worker from `main` after the
 Check workflow’s tests pass. `cf` deploys the Build Output written from the

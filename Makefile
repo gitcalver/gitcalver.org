@@ -68,8 +68,8 @@ build:
 serve:
 	$(HUGO) server -s $(SITE) --cacheDir "$(CACHE)"
 
-## fonts: regenerate subsetted woff2 + outlined favicon from the vendored Inter
-## and IBM Plex Mono TTFs, with the glyph set derived from the rendered HTML.
+## fonts: regenerate the subsetted Inter woff2 + outlined favicon from the
+## vendored TTFs, with the glyph set derived from the rendered HTML.
 ## A face new to the checkout gets an empty placeholder first, so the render
 ## that derives the glyph set can fingerprint it before the build replaces it.
 ## Only this target seeds: a placeholder in a deploy build or a check would be a
@@ -125,9 +125,11 @@ check-toolchain:
 check-diagrams: bun-install
 	$(BUN) scripts/diagrams/render.mjs --check
 
-## check-fonts: byte-compare the committed fonts and favicon with a clean,
-## pinned regeneration; then prove that comparison and the build's guards
-## (uncovered glyphs, unkept OpenType features, placeholder seeding) hold.
+## check-fonts: byte-compare the committed Inter fonts and favicon with a clean,
+## pinned regeneration, and require the IBM Plex Mono files to be as IBM
+## released them and to cover every character that build.py does not leave to
+## Inter; then prove that these checks and the build's guards (uncovered glyphs,
+## unkept OpenType features, placeholder seeding) hold.
 check-fonts: build
 	$(PY) check $(PUBLIC)
 	$(FONT_TEST)
