@@ -33,15 +33,20 @@ Never hand-edit these; change the source and regenerate.
   `scripts/diagrams/figures/` via `make diagrams`. Scenes use only the site's
   CSS custom properties for color, give every commit an explicit
   `fig-N-`-prefixed hash, and use only glyphs the site already has.
-- **Fonts** (`site/assets/fonts/*.woff2`, `site/static/favicon.svg`): glyph
-  subsets built by `make fonts`. Adding a character the site doesn't use, or
-  enabling an OpenType feature (`font-feature-settings`, `font-variant-*`) that
-  `LAYOUT_FEATURES` in `fonts/build.py` doesn't keep, fails `make check-fonts`.
-  Add the tag to `LAYOUT_FEATURES` first if needed, then run `make fonts` and
-  commit the result. The sources are TrueType (`glyf`), not CFF `.otf`, because
-  iOS Lockdown Mode rejects CFF; don't switch back. Don't bump the pinned
-  `fonttools`/`brotli` casually, since output is byte-reproducible. See
-  `fonts/README.md`.
+- **Fonts** (`site/assets/fonts/inter-*.woff2`, `site/static/favicon.svg`):
+  glyph subsets built by `make fonts`. Adding a character the site doesn't use,
+  or enabling an OpenType feature (`font-feature-settings`, `font-variant-*`)
+  that `LAYOUT_FEATURES` in `fonts/build.py` doesn't keep, fails
+  `make check-fonts`. Add the tag to `LAYOUT_FEATURES` first if needed, then run
+  `make fonts` and commit the result. The sources are TrueType (`glyf`), not CFF
+  `.otf`, because iOS Lockdown Mode rejects CFF; don't switch back. Don't bump
+  the pinned `fonttools`/`brotli` casually, since output is byte-reproducible.
+  The `IBMPlexMono-*.woff2` files beside them are not generated: they are IBM's
+  own, and `make check-fonts` fails unless they stay byte for byte as released.
+  Only IBM's `Latin1` range is served; Inter, which is not monospaced, draws any
+  other character in code, and `make check-fonts` fails until both
+  `INTER_IN_MONO` in `fonts/build.py` and the `unicode-range` of the
+  `"Inter in Mono"` rule in `main.css` list it. See `fonts/README.md`.
 - **Social card** (`site/static/social-card.png`): rendered from
   `site/assets/images/social-card.svg` by `make social-card`. No check compares
   the two, so rerun it after editing the SVG or the `fonts/src` TTFs it loads.

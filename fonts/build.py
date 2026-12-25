@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # Copyright © 2026 Michael Shields
 # SPDX-License-Identifier: MIT
-"""Regenerate the site's subsetted web fonts and outlined favicon from the
-vendored Inter and IBM Plex Mono TrueType files (fonts/src/), deriving the
-glyph set from the rendered HTML so any character used on the site is covered.
+"""Regenerate the site's subsetted Inter web fonts and outlined favicon from
+the vendored Inter TrueType files (fonts/src/), deriving the glyph set from the
+rendered HTML so any character used on the site is covered. IBM Plex Mono is
+served as IBM's own files, which nothing here writes; `check` verifies that
+their @font-face rules cover the same characters, apart from the ones that
+INTER_IN_MONO leaves to Inter.
 
 TrueType (glyf) outlines, not the CFF .otf build: iOS Lockdown Mode (Safari 26+)
 runs web fonts through a memory-safe parser that rejects CFF's charstring VM, so
@@ -11,7 +14,7 @@ CFF fonts silently fall back. glyf outlines pass it.
 
   python fonts/build.py seed                       # placeholders for a new face
   python fonts/build.py build <rendered-html-dir>  # write woff2 + favicon
-  python fonts/build.py check <rendered-html-dir>  # verify committed bytes
+  python fonts/build.py check <rendered-html-dir>  # verify committed fonts
 
 Run via `make fonts` (seed, render, build) and `make check-fonts` (render,
 check).
@@ -45,11 +48,8 @@ WEIGHTS = [
     (INTER / "Inter-SemiBold.ttf", "inter-600.woff2"),
     (INTER / "Inter-Bold.ttf", "inter-700.woff2"),
     (INTER / "Inter-Italic.ttf", "inter-400-italic.woff2"),
-    (PLEX / "IBMPlexMono-Regular.ttf", "ibm-plex-mono-400.woff2"),
-    (PLEX / "IBMPlexMono-Medium.ttf", "ibm-plex-mono-500.woff2"),
-    (PLEX / "IBMPlexMono-SemiBold.ttf", "ibm-plex-mono-600.woff2"),
 ]
-# Each family's OFL text ships next to its subsets, as the license requires.
+# Each family's OFL text ships next to its fonts, as the license requires.
 LICENSES = [
     (INTER / "LICENSE.txt", "OFL-Inter.txt"),
     (PLEX / "OFL.txt", "OFL-IBM-Plex.txt"),
@@ -57,14 +57,43 @@ LICENSES = [
 FAVICON_SRC = INTER / "Inter-SemiBold.ttf"
 GENERATED_FONT_FILES = [out for _, out in WEIGHTS] + [out for _, out in LICENSES]
 
-# The OpenType features browsers apply without being asked; the subsets keep
-# only these. Both families also carry optional features (Inter's ss01-ss08,
-# cv01-cv14, tnum, case, ...; Plex Mono's ss01-ss09, zero, onum, ...) whose
-# alternate glyphs are dropped, since no CSS enables them; closing over them
-# would double Inter's subsets. So before enabling one in CSS through
-# font-feature-settings or a font-variant-* keyword, add its tag HERE:
-# build_assets() refuses a rendered site that switches on a feature this list
-# drops, since the subset would silently lack the glyphs and the CSS do
+# The IBM Plex Mono weights that main.css declares, by IBM's name for each.
+MONO_STYLES = {400: "Regular", 500: "Medium", 600: "SemiBold"}
+# The SHA-256 of each IBM Plex Mono file that main.css names, as IBM released
+# it, by weight and by IBM's name for the file's range of characters. The
+# license forbids serving a changed file under the name "Plex".
+MONO_SHA256 = {
+    400: {
+        "Latin1": "e8993d946649b9d01abb1ed06d574b19d8ea3e66b5c3948602db335c44c18e56",
+    },
+    500: {
+        "Latin1": "41201b658a328b9d00368215c2f1102770f80b15952ab82631e4006255e6365d",
+    },
+    600: {
+        "Latin1": "b7acd05041ab65f3b7039e218ddd893065e11a07e85ea85019473152a51b6b7d",
+    },
+}
+# The characters of the site that no committed IBM Plex Mono file covers, so
+# that Inter draws them in mono text, through the "Inter in Mono" @font-face
+# rule in main.css: a character added or removed here is added to or removed
+# from that rule's unicode-range too. Inter is not monospaced: a character that
+# must align in columns (an arrow in a text diagram, say) needs IBM's file for
+# its range instead of an entry here.
+INTER_IN_MONO = frozenset(
+    {
+        0x2081,  # subscript one
+        0x2082,  # subscript two
+        0x2192,  # rightwards arrow
+    },
+)
+
+# The OpenType features browsers apply without being asked; the Inter subsets
+# keep only these. Inter also carries optional features (ss01-ss08, cv01-cv14,
+# tnum, case, ...) whose alternate glyphs are dropped, since no CSS enables
+# them; closing over them would double the subsets. So before enabling one in
+# CSS through font-feature-settings or a font-variant-* keyword, add its tag
+# HERE: build_assets() refuses a rendered site that switches on a feature this
+# list drops, since the subset would silently lack the glyphs and the CSS do
 # nothing.
 LAYOUT_FEATURES = [
     "ccmp",
@@ -230,6 +259,132 @@ def _cmap(font: TTFont) -> dict[int, str]:
     return cmap
 
 
+_FONT_FACE = re.compile(r"@font-face\s*\{([^}]*)\}", re.IGNORECASE)
+_URL = re.compile(r"""url\(\s*["']?([^"')]+)""")
+_MONO_STACK = re.compile(r"--font-mono\s*:([^;}]*)")
+
+
+def _codepoints(ranges: str) -> set[int]:
+    """The codepoints that a CSS unicode-range value includes."""
+    cps: set[int] = set()
+    for item in ranges.split(","):
+        first, _, last = item.strip()[2:].partition("-")
+        low = int(first.replace("?", "0"), 16)
+        high = int((last or first).replace("?", "F"), 16)
+        cps.update(range(low, high + 1))
+    return cps
+
+
+def require_mono_coverage(html_dir: str, inter_in_mono: frozenset[int]) -> None:
+    """Fail unless, at each weight in MONO_STYLES, every codepoint of the site
+    is in `inter_in_mono` or in the unicode-range of an IBM Plex Mono @font-face
+    rule whose file has a glyph for it. Anything else changes font in mono text
+    without notice. Fail too on an entry of `inter_in_mono` that the site does
+    not use or that such a rule covers, and on a rule whose file does not have
+    the SHA-256 that MONO_SHA256 gives. Fail on a --font-mono that names Inter
+    itself and, while `inter_in_mono` has entries, unless --font-mono names
+    "Inter in Mono" right after IBM Plex Mono and that family's one @font-face
+    rule has Inter 400's file and exactly `inter_in_mono` as its
+    unicode-range."""
+    cps = collect_codepoints(html_dir)
+    covered: dict[int, set[int]] = {weight: set() for weight in MONO_STYLES}
+    sheets = [css for _, css in css_snippets(html_dir)]
+    blocks = {b for css in sheets for b in _FONT_FACE.findall(css)}
+    stand_ins: list[dict[str, str]] = []
+    for block in sorted(blocks):
+        rule = {
+            name.strip().lower(): value.strip()
+            for name, _, value in (d.partition(":") for d in block.split(";"))
+        }
+        family = rule.get("font-family", "").strip("\"'").lower()
+        if family == "inter in mono":
+            stand_ins.append(rule)
+        if family != "ibm plex mono":
+            continue
+        weight = int(rule["font-weight"])
+        url = _URL.search(rule.get("src", ""))
+        if weight not in MONO_STYLES or url is None:
+            sys.exit(f"unexpected IBM Plex Mono @font-face rule: {block}")
+        # Without one, the browser fetches the file on every page.
+        if "unicode-range" not in rule:
+            sys.exit(f"{url[1]}: its @font-face rule has no unicode-range")
+        path = pathlib.Path(html_dir) / url[1].lstrip("/")
+        expected = f"IBMPlexMono-{MONO_STYLES[weight]}-"
+        if not path.name.startswith(expected) or not path.is_file():
+            sys.exit(f"{url[1]}: the weight {weight} rule needs an {expected}* file")
+        subset = path.name.removeprefix(expected).partition(".")[0]
+        if _sha256(path) != MONO_SHA256[weight].get(subset):
+            sys.exit(
+                f"{url[1]}: its SHA-256 is not the one MONO_SHA256 has for IBM's "
+                f"{subset} file at weight {weight} (see fonts/README.md)",
+            )
+        cmap = _cmap(TTFont(path))
+        covered[weight] |= cps & cmap.keys() & _codepoints(rule["unicode-range"])
+    problems = [
+        f"no IBM Plex Mono @font-face rule in main.css draws these characters at "
+        f"weight {weight}: {_names(cps - have - inter_in_mono)}. Add them to "
+        "INTER_IN_MONO in fonts/build.py, so that Inter draws them in mono text, "
+        "or commit the IBM file whose range has them"
+        for weight, have in covered.items()
+        if cps - have - inter_in_mono
+    ]
+    if unused := inter_in_mono - cps:
+        problems.append(
+            f"INTER_IN_MONO lists characters the site does not use: {_names(unused)}",
+        )
+    if drawn := inter_in_mono & set().union(*covered.values()):
+        problems.append(
+            f"INTER_IN_MONO lists characters IBM Plex Mono draws: {_names(drawn)}",
+        )
+    stacks = [
+        [family.strip(" \"'").lower() for family in stack.split(",")]
+        for css in sheets
+        for stack in _MONO_STACK.findall(css)
+    ]
+    if any("inter" in stack for stack in stacks):
+        problems.append(
+            "--font-mono in main.css names Inter, which would draw all mono text "
+            'while IBM Plex Mono is loading or missing; name "Inter in Mono"',
+        )
+    if inter_in_mono and (
+        not stacks
+        or any(stack[:2] != ["ibm plex mono", "inter in mono"] for stack in stacks)
+    ):
+        problems.append(
+            '--font-mono in main.css does not name "Inter in Mono" right after '
+            "IBM Plex Mono, so a system font draws the characters in INTER_IN_MONO",
+        )
+    if (inter_in_mono or stand_ins) and not (
+        len(stand_ins) == 1 and _is_stand_in(stand_ins[0], inter_in_mono)
+    ):
+        problems.append(
+            'main.css needs one "Inter in Mono" @font-face rule, with the file of '
+            "Inter 400 (inter-400.woff2) and a unicode-range of exactly the "
+            f"characters in INTER_IN_MONO: {_names(inter_in_mono)}",
+        )
+    if problems:
+        sys.exit(
+            "FONT CHECK FAILED (see fonts/README.md):\n"
+            + "\n".join(f"  {problem}" for problem in problems),
+        )
+
+
+def _is_stand_in(rule: dict[str, str], inter_in_mono: frozenset[int]) -> bool:
+    """Whether an @font-face rule gives Inter 400 for exactly `inter_in_mono`."""
+    url = _URL.search(rule.get("src", ""))
+    return (
+        url is not None
+        # The name before Hugo's fingerprint.
+        and url[1].rpartition("/")[2].partition(".")[0] == "inter-400"
+        and "unicode-range" in rule
+        and _codepoints(rule["unicode-range"]) == inter_in_mono
+    )
+
+
+def _names(codepoints: set[int] | frozenset[int]) -> str:
+    return ", ".join(f"U+{c:04X}" for c in sorted(codepoints))
+
+
 def _subsetter() -> Subsetter:
     opt = Options()
     opt.flavor = "woff2"
@@ -274,10 +429,10 @@ def build_assets(
         # stamping "now", so the output woff2 are byte-reproducible.
         font = TTFont(ttf, recalcTimestamp=False)
         # The subsetter drops unmapped codepoints silently, which would ship
-        # as a silent fallback to the system font for that character. Every
-        # family is held to the whole set — a deliberate over-approximation,
-        # since the HTML scan cannot tell prose from code, so a glyph only one
-        # family has (box drawing in a code sample, say) fails here too.
+        # as a silent fallback to the system font for that character. Inter is
+        # held to the whole set — a deliberate over-approximation, since the
+        # HTML scan cannot tell prose from code, so a glyph only IBM Plex Mono
+        # has (box drawing in a code sample, say) fails here too.
         missing = cps - _cmap(font).keys()
         if missing:
             names = ", ".join(f"U+{c:04X}" for c in sorted(missing))
@@ -406,6 +561,7 @@ def check(html_dir: str) -> None:
             OUT_FONTS,
             FAVICON,
         )
+    require_mono_coverage(html_dir, INTER_IN_MONO)
     if problems:
         print(
             "FONT CHECK FAILED — committed generated assets differ from the "
@@ -415,8 +571,9 @@ def check(html_dir: str) -> None:
             print("  " + p)
         sys.exit(1)
     print(
-        "font check OK — committed fonts and favicon exactly match the pinned "
-        f"build for all {used_count} used codepoints",
+        "font check OK — committed Inter fonts and favicon exactly match the "
+        f"pinned build, and of {used_count} used codepoints IBM Plex Mono covers "
+        f"all but the {len(INTER_IN_MONO)} that INTER_IN_MONO leaves to Inter",
     )
 
 
