@@ -192,12 +192,12 @@ check-css: build
 ## check-worker: serve the built site in the local Workers runtime and assert
 ## canonical routes, redirects, headers, content types, and private rule files.
 check-worker: build bun-install
-	$(BUN) test ./tests/worker.test.mjs
+	$(BUN) test --isolate ./tests/worker.test.mjs
 
 ## check-metadata: assert canonical and social metadata, social-card dimensions,
 ## the noindex 404 response, and the absence of RSS in the local Workers runtime.
 check-metadata: build bun-install
-	$(BUN) test ./tests/metadata.test.mjs
+	$(BUN) test --isolate ./tests/metadata.test.mjs
 
 ## check-accessibility: run Axe and responsive browser assertions at 320px and
 ## desktop widths in both light and dark modes. Install the pinned browser with
